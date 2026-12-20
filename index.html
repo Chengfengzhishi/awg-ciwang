@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词网 · CET-4 三维词族网络</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="brand">
+  <h1>词网</h1>
+  <p>CET-4 词族三维网络 · <span id="metaCount">—</span> 词</p>
+</header>
+
+<div class="search" id="searchBox">
+  <svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M15.5 15.5 L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>
+  <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="输入单词或中文，进入它的三维词网…">
+  <ul id="suggest" class="suggest" hidden></ul>
+</div>
+
+<div class="chips" id="chips">
+  <span class="chips-label">试试</span>
+</div>
+
+<aside class="card panel" id="panel" hidden>
+  <div class="pmode" id="pMode" hidden>查询模式</div>
+  <div class="pw" id="pWord">—</div>
+  <div class="ph" id="pPh"></div>
+  <div class="pchips" id="pPos"></div>
+  <div class="psenses" id="pSenses"></div>
+  <div class="prow"><span>词族</span><b id="pFamCount"></b></div>
+  <div class="pfam" id="pFam"></div>
+  <div class="prow"><span>近义</span><b id="pRelCount"></b></div>
+  <div class="pfam" id="pRelList"></div>
+  <div class="pact">
+    <button class="ghost" id="pUndo">回撤上一操作</button>
+    <button class="ghost" id="pExit" hidden>退出细查</button>
+  </div>
+  <button class="ghost" id="pInfo">看释义 · 例句</button>
+  <button class="ghost wide" id="pRestart">回到总览</button>
+</aside>
+
+<footer class="legend" id="legend">
+  <span><i class="dot d0"></i>焦点词</span>
+  <span><i class="dot d1"></i>派生词</span>
+  <span><i class="dot d4"></i>词根同源</span>
+  <span><i class="dot d2"></i>近义词</span>
+  <span><i class="line l1"></i>星射线 / 连线</span>
+</footer>
+
+<nav class="tools">
+  <button id="btnTr" class="accent">句子翻译</button>
+  <button id="btnUndo">回撤</button>
+  <button id="btnOverview">总览星图</button>
+  <button id="btnRandom">随机一词</button>
+  <button id="btnReset">重置视角</button>
+</nav>
+
+<div class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 点气泡进细查 · 点中心大点看释义例句 · Esc 关闭/后退</div>
+<div class="tip" id="tip" hidden><b id="tipW"></b><span id="tipM"></span></div>
+
+<div class="loading" id="loading"><div class="ring"></div><p>正在装载词网…</p></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mmWord">
+    <button class="modal-x" id="modalX" aria-label="关闭">×</button>
+    <div class="mm-head">
+      <div class="mm-word" id="mmWord">—</div>
+      <div class="mm-sub"><span id="mmPh"></span><span class="mm-lvl" id="mmLvl"></span></div>
+    </div>
+    <div class="mm-pos" id="mmPos"></div>
+    <div class="mm-sec">释义</div>
+    <div class="mm-senses" id="mmSenses"></div>
+    <div class="mm-sec">用法 · 词形变化</div>
+    <div class="mm-forms" id="mmForms"></div>
+    <div class="mm-sec">例句</div>
+    <div class="mm-egs" id="mmEgs"></div>
+    <div class="mm-sec" id="mmFamSec">词族</div>
+    <div class="mm-fam" id="mmFam"></div>
+  </div>
+</div>
+
+<div class="modal" id="trModal" hidden>
+  <div class="modal-bg" id="trBg"></div>
+  <div class="modal-card tr-card" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+    <button class="modal-x" id="trX" aria-label="关闭">×</button>
+    <div class="tr-title" id="trTitle">句子翻译 · 汉译英</div>
+    <div class="tr-sub">完整句直接给多级翻译；不完整的先补成句，再给多级翻译</div>
+    <div class="tr-cfg" id="trCfg" hidden>
+      <div class="tr-cfg-row">
+        <label>服务商</label>
+        <select id="trPreset">
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI</option>
+          <option value="moonshot">月之暗面 Kimi</option>
+          <option value="dashscope">通义千问</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="tr-cfg-row"><label>接口地址</label><input id="trBase" placeholder="https://api.deepseek.com/v1"></div>
+      <div class="tr-cfg-row"><label>模型</label><input id="trModel" placeholder="deepseek-chat"></div>
+      <div class="tr-cfg-row"><label>API Key</label><input id="trKey" type="password" placeholder="sk-..." autocomplete="off"></div>
+      <div class="tr-cfg-actions">
+        <button id="trSave">保存</button>
+        <button id="trClear" class="tr-ghost">清除</button>
+        <span class="tr-cfg-tip">只存在这台电脑的浏览器里，不上传</span>
+      </div>
+    </div>
+    <textarea id="trInput" rows="2" spellcheck="false" placeholder="输入中文句子，例如：我想喝一杯咖啡"></textarea>
+    <div class="tr-bar">
+      <button id="trGo">翻译</button>
+      <button id="trCfgBtn" class="tr-ghost2">API 设置</button>
+      <span class="tr-hint" id="trStatus">Ctrl + Enter 直接翻译</span>
+    </div>
+    <div class="tr-results" id="trResults"></div>
+    <div class="tr-words" id="trWords" hidden></div>
+    <div class="tr-foot">接入大模型 API 后：完整句直接多级翻译，片段先补成句再多级翻译 · 未接入时用离线语料（Tatoeba CC-BY 2.0 FR）+ 免费机翻</div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/dict.js"></script>
+<script src="data/outside.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/translate.js"></script>
+</body>
+</html>
